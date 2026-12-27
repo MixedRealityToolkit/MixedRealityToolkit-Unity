@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.XR.Interaction.Toolkit;
 using HandshapeId = MixedReality.Toolkit.Input.HandshapeTypes.HandshapeId;
 
 namespace MixedReality.Toolkit.SpatialManipulation.Runtime.Tests
@@ -243,6 +244,32 @@ namespace MixedReality.Toolkit.SpatialManipulation.Runtime.Tests
             // Wait for a frame to give Unity a change to actually destroy the object
             yield return null;
             Assert.IsTrue(bc == null);
+        }
+
+        [UnityTest]
+        public IEnumerator TestDisablingSelectedObjectManipulatorDoesNotToggleHandles([ValueSource(nameof(BoundsVisualsPrefabs))] string visualsPath)
+        {
+            BoundsControl bc = InstantiateSceneAndDefaultBoundsControl(visualsPath);
+            yield return null;
+
+            ObjectManipulator manipulator = bc.gameObject.AddComponent<ObjectManipulator>();
+            bc.Interactable = manipulator;
+            IXRSelectInteractor interactor = CachedLookup.RightHandController.GetComponentInChildren<Input.MRTKRayInteractor>();
+            CachedInteractionManager.SelectEnter(interactor, manipulator);
+            Assert.IsTrue(manipulator.isSelected);
+            Assert.IsFalse(bc.HandlesActive);
+
+            manipulator.enabled = false;
+            Assert.IsFalse(manipulator.isSelected);
+            Assert.IsFalse(bc.HandlesActive, "Disabling the manipulator should cancel the selection without toggling the handles.");
+
+            manipulator.enabled = true;
+            CachedInteractionManager.SelectEnter(interactor, manipulator);
+            CachedInteractionManager.SelectExit(interactor, manipulator);
+            Assert.IsTrue(bc.HandlesActive, "A normal release should still toggle the handles.");
+
+            Object.Destroy(bc.gameObject);
+            yield return null;
         }
 
         [UnityTest]
