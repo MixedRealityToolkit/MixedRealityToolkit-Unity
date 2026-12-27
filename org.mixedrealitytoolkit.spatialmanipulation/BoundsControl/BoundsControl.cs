@@ -192,6 +192,7 @@ namespace MixedReality.Toolkit.SpatialManipulation
 
         /// <summary>
         /// Toggle the handles when the interactable is selected, not moved, and then released.
+        /// Canceled selections leave the handles unchanged.
         /// </summary>
         public bool ToggleHandlesOnClick
         {
@@ -638,7 +639,7 @@ namespace MixedReality.Toolkit.SpatialManipulation
 
         private void OnHostDeselected(SelectExitEventArgs args)
         {
-            if (!hasPassedToggleThreshold && toggleHandlesOnClick)
+            if (!args.isCanceled && !hasPassedToggleThreshold && toggleHandlesOnClick)
             {
                 HandlesActive = !HandlesActive;
             }
